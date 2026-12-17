@@ -104,7 +104,7 @@ int main()
 
     uint8_t alternate_counter   = 0;
     bool bAlternateMenu         = false;
-
+    uint16_t velocidad          = 0;
     while(1)
     {
         // Activar el menu de configuracion
@@ -463,8 +463,13 @@ int main()
                 if (!LCD_Clean())
                     return false;
             }
+            if(flag_1s)
+            {
+                velocidad = CalcVel(pulses_1s);
+                flag_1s = 0;
+            }
             
-            if(!RPM_ShowMenu(&pulses_1s))
+            if(!RPM_ShowMenu(velocidad))
             {
                 while(1)
                 {
@@ -531,7 +536,9 @@ void __interrupt() ISR(void)
 
         timer1_count++;
 
-        if (timer1_count >= 2)
+        // La bandera de flag_1s ya no es de uno, sino de dos segundos.
+        // Ser[a necesario cambiarlo si se quiere nusar de 1 segunbdoi la badnera]
+        if (timer1_count >= 4)
         {
             timer1_count = 0;
             flag_1s = 1;

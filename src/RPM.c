@@ -11,20 +11,21 @@ void AlternateFlag(uint8_t* counter, bool* flag)
     }
 }
 
-static uint16_t CalcVel(uint16_t pulses)
+uint16_t CalcVel(uint16_t pulses)
 {
     uint32_t velocidad;
     velocidad = (uint32_t)pulses
               * DIAM_RUEDA_MM
               * 31416UL
-              * 36UL;
+              * 36UL
+              * NUM_SECONDS;
 
     velocidad /= ((uint32_t)NUM_PULSES * 1000000UL);
 
     return (uint16_t)velocidad;
 }
 
-bool RPM_ShowMenu(uint16_t *counter_encoder)
+bool RPM_ShowMenu(uint16_t counter)
 {
     char velLine[] = "    00.00 km/h";
 
@@ -32,7 +33,7 @@ bool RPM_ShowMenu(uint16_t *counter_encoder)
     uint8_t entero;
     uint8_t decimal;
 
-    velocidad = CalcVel(*counter_encoder);
+    velocidad = counter;
 
     entero = velocidad / 100;
     decimal = velocidad % 100;
