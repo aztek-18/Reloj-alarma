@@ -16,7 +16,7 @@ uint16_t CalcVel(uint16_t pulses)
 
 bool RPM_ShowMenu(uint16_t counter)
 {
-    char velLine[] = "    00.00 km/h";
+    char velLine[] = "   00.00 km/h";
 
     uint16_t velocidad;
     uint8_t entero;
@@ -27,11 +27,11 @@ bool RPM_ShowMenu(uint16_t counter)
     entero = velocidad / 100;
     decimal = velocidad % 100;
 
-    velLine[4] = '0' + (entero / 10);
-    velLine[5] = '0' + (entero % 10);
+    velLine[3] = '0' + (entero / 10);
+    velLine[4] = '0' + (entero % 10);
 
-    velLine[7] = '0' + (decimal / 10);
-    velLine[8] = '0' + (decimal % 10);
+    velLine[6] = '0' + (decimal / 10);
+    velLine[7] = '0' + (decimal % 10);
 
     if (!PCF_Start())
         return false;
