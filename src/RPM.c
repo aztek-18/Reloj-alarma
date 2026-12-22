@@ -1,16 +1,5 @@
 #include "RPM.h"
 
-void AlternateFlag(uint8_t* counter, bool* flag)
-{
-    bool aux_flag = *flag;
-    (*counter)++;
-    if(NUM_CYCLES == *counter)
-    {
-        *counter = 0;
-        *flag = !aux_flag;
-    }
-}
-
 uint16_t CalcVel(uint16_t pulses)
 {
     uint32_t velocidad;

@@ -7,12 +7,13 @@
 #include "dst_rtc.h"
 #include "RPM.h"
 
-// #define RTC_SET_ON_STARTUP
 volatile bool bInterrupcionMenu         = 0;
 volatile uint8_t counter_menu           = 0;
 volatile uint16_t counter_encoder       = 0;
 volatile uint16_t pulses_1s             = 0;
 volatile bool flag_1s                   = 0;
+volatile bool flag_2s                   = 0;
+volatile bool bPreviousState_LCD        = false;
 
 void __interrupt() ISR(void);
 
@@ -88,22 +89,6 @@ int main()
     // Inicializar comunicación con DS1302
     DS1302_Init();
 
-#ifdef RTC_SET_ON_STARTUP
-    // AJUSTA estos valores a tu fecha y hora.
-    // Activa esta opción solo para ajustar el RTC.
-    rtc.second = 0;
-    rtc.minute = 21;
-    rtc.hour   = 1;
-    rtc.day    = 22;
-    rtc.month  = 11;
-    rtc.year   = 26;
-
-    RTC_SetDateTime(rtc);
-#endif //RTC_SET_ON_STARTUP
-    PORTDbits.RD1 = 0;
-
-    uint8_t alternate_counter   = 0;
-    bool bAlternateMenu         = false;
     uint16_t velocidad          = 0;
     while(1)
     {
@@ -455,19 +440,16 @@ int main()
             CLRWDT();
         }
 
-        if(bAlternateMenu)
+        if(!flag_2s)
         {
-            // instrucciones para mostrar tanto el RPM como el nivel de bateria (futuro commit)
-            if(0 == alternate_counter)
+            if(!bPreviousState_LCD)
             {
                 if (!LCD_Clean())
                     return false;
+                bPreviousState_LCD = true;
             }
-            if(flag_1s)
-            {
-                velocidad = CalcVel(pulses_1s);
-                flag_1s = 0;
-            }
+
+            velocidad = CalcVel(pulses_1s); 
             
             if(!RPM_ShowMenu(velocidad))
             {
@@ -477,14 +459,14 @@ int main()
                     PORTDbits.RD1 = !PORTDbits.RD1;
                 }
             }
-            AlternateFlag(&alternate_counter, &bAlternateMenu);
         }
         else
         {
-            if(0 == alternate_counter)
+            if(!bPreviousState_LCD)
             {
                 if (!LCD_Clean())
                     return false;
+                bPreviousState_LCD = true;
             }
             RTC_ReadDateTime(&rtc);
             if (!LCD_ShowDateTime(&rtc))
@@ -495,11 +477,7 @@ int main()
                     PORTDbits.RD1 = !PORTDbits.RD1;
                 }
             }
-            AlternateFlag(&alternate_counter, &bAlternateMenu);
         }
-
-        PORTDbits.RD1 = !PORTDbits.RD1;
-        __delay_ms(200);
         CLRWDT();
     }
     return 0;
@@ -507,7 +485,7 @@ int main()
 
 void __interrupt() ISR(void)
 {
-    static uint8_t timer1_count = 0;
+    static uint32_t timer1_count        = 0;
     // Interrupcion para el encoder (rueda de bici)
     if (INTCONbits.INTF)
     {
@@ -535,16 +513,19 @@ void __interrupt() ISR(void)
         TMR1L = 0xDC;
 
         timer1_count++;
+        PORTDbits.RD1 = !PORTDbits.RD1;         // Quitar este en futuros commits
 
-        // La bandera de flag_1s ya no es de uno, sino de dos segundos.
-        // Ser[a necesario cambiarlo si se quiere nusar de 1 segunbdoi la badnera]
-        if (timer1_count >= 4)
+        if(timer1_count % 2 == 0)
         {
-            timer1_count = 0;
-            flag_1s = 1;
+            flag_1s = !flag_1s;
             PORTDbits.RD5 = !PORTDbits.RD5;
             pulses_1s = counter_encoder;
             counter_encoder = 0;
+        }
+        if(timer1_count % 4 == 0)
+        {
+            flag_2s = !flag_2s;
+            bPreviousState_LCD = !bPreviousState_LCD;
         }
     }
 }
