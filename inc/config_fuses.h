@@ -6,7 +6,7 @@
 #pragma config FOSC = INTRC_NOCLKOUT        // Oscilador Interno
 #pragma config WDTE = OFF                   // Watchdog Timer Desactivado
 #pragma config PWRTE = OFF                  // Power-up Timer Desactivado
-#pragma config MCLRE = OFF                  // RA5/ MCLR como entrada digital
+#pragma config MCLRE = ON                   // RA5/ MCLR como entrada digital
 #pragma config CP = OFF                     // Proteccion de Programa Desactivado
 #pragma config CPD = OFF                    // Proteccion de Datos Desactivado
 #pragma config BOREN = ON                   // Brown-out Detect Activado

@@ -14,6 +14,8 @@ volatile uint16_t pulses_1s             = 0;
 volatile bool flag_1s                   = 0;
 volatile bool flag_2s                   = 0;
 volatile bool bPreviousState_LCD        = false;
+volatile bool bandera_intermitentes_der  = false;
+volatile bool bandera_intermitentes_izq  = false;
 
 void __interrupt() ISR(void);
 
@@ -23,6 +25,21 @@ int main()
 
     // define the time of the Oscilation to 4MHz
     OSCCON = 0b01100001;
+
+    // Disables all the analog inputs and converts all the pins to digital
+    ANSEL                       = 0x00;
+    ANSELH                      = 0x00;
+
+    // PORT D configuration
+    TRISDbits.TRISD1            = 0;            // 500ms LED
+    TRISDbits.TRISD2            = 1;            // Direccional derecha
+    TRISDbits.TRISD4            = 1;            // Direccional izquierda
+    TRISDbits.TRISD5            = 0;            // 1s LED
+    TRISDbits.TRISD6            = 1;            // Boton selector (menu)
+    TRISDbits.TRISD7            = 1;            // boton selector (menu)
+    
+    PORTDbits.RD1               = 0;
+    PORTDbits.RD5               = 0;
 
     // Configuration of the i2c
     i2c_init();
@@ -41,20 +58,6 @@ int main()
     LCD_Puts("...");
     __delay_ms(500);
     LCD_Clean();
-
-    // Disables all the analog inputs and converts all the pins to digital
-    ANSEL                       = 0x00;
-    ANSELH                      = 0x00;
-
-    // PORT D configuration
-    TRISDbits.TRISD1            = 0;
-    TRISDbits.TRISD5            = 0;
-    PORTDbits.RD1               = 0;
-    PORTDbits.RD5               = 0;
-    
-    // Configuración de botones como selectores
-    TRISDbits.TRISD7            = 1;
-    TRISDbits.TRISD6            = 1;
 
     // Habilitar la interrupción externa en el pin RB0
     TRISBbits.TRISB0            = 1;            // RB0 como entrada
@@ -440,6 +443,65 @@ int main()
             CLRWDT();
         }
 
+        // Mostrar flecha de la direccional presionada
+        if(PORTDbits.RD2)
+        {
+            // DERECHA
+            if(flag_1s)
+            {
+                if(!bandera_intermitentes_der)
+                {
+                    LCD_SetCursor(0, 14);
+                    LCD_Puts(">");
+                    LCD_SetCursor(0, 15);
+                    LCD_Puts(">");
+                    bandera_intermitentes_der = true;
+                }
+            }
+            else
+            {
+                if(!bandera_intermitentes_der)
+                {
+                    LCD_SetCursor(0, 14);
+                    LCD_Puts(" ");
+                    LCD_SetCursor(0, 15);
+                    LCD_Puts(" ");
+                    bandera_intermitentes_der = true;
+                }
+            }
+            CLRWDT();
+        }
+
+        if(PORTDbits.RD4)
+        {
+            PORTDbits.RD1 = !PORTDbits.RD1;         // Quitar este en futuros commits
+            // Izquierda
+            if(flag_1s)
+            {
+                if(!bandera_intermitentes_izq)
+                {
+                    LCD_SetCursor(0, 0);
+                    LCD_Puts("<");
+                    LCD_SetCursor(0, 1);
+                    LCD_Puts("<");
+                    bandera_intermitentes_izq = true;
+                }
+            }
+            else
+            {
+                if(!bandera_intermitentes_izq)
+                {
+                    LCD_SetCursor(0, 0);
+                    LCD_Puts(" ");
+                    LCD_SetCursor(0, 1);
+                    LCD_Puts(" ");
+                    bandera_intermitentes_izq = true;
+                }
+            }
+            CLRWDT();
+        }
+
+        // Alternar menu cada dos segundos [vel - hora]
         if(!flag_2s)
         {
             if(!bPreviousState_LCD)
@@ -513,7 +575,6 @@ void __interrupt() ISR(void)
         TMR1L = 0xDC;
 
         timer1_count++;
-        PORTDbits.RD1 = !PORTDbits.RD1;         // Quitar este en futuros commits
 
         if(timer1_count % 2 == 0)
         {
@@ -521,6 +582,8 @@ void __interrupt() ISR(void)
             PORTDbits.RD5 = !PORTDbits.RD5;
             pulses_1s = counter_encoder;
             counter_encoder = 0;
+            bandera_intermitentes_der = !bandera_intermitentes_der;
+            bandera_intermitentes_izq = false;
         }
         if(timer1_count % 4 == 0)
         {
