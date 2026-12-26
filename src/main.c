@@ -452,7 +452,7 @@ int main()
                 if(!bandera_intermitentes_der)
                 {
                     LCD_SetCursor(0, 14);
-                    LCD_Puts("-");
+                    LCD_Puts(">");
                     LCD_SetCursor(0, 15);
                     LCD_Puts(">");
                     bandera_intermitentes_der = true;
@@ -480,10 +480,10 @@ int main()
             {
                 if(!bandera_intermitentes_izq)
                 {
-                    LCD_SetCursor(1, 14);
+                    LCD_SetCursor(0, 0);
                     LCD_Puts("<");
-                    LCD_SetCursor(1, 15);
-                    LCD_Puts("-");
+                    LCD_SetCursor(0, 1);
+                    LCD_Puts("<");
                     bandera_intermitentes_izq = true;
                 }
             }
@@ -491,9 +491,9 @@ int main()
             {
                 if(!bandera_intermitentes_izq)
                 {
-                    LCD_SetCursor(1, 14);
+                    LCD_SetCursor(0, 0);
                     LCD_Puts(" ");
-                    LCD_SetCursor(1, 15);
+                    LCD_SetCursor(0, 1);
                     LCD_Puts(" ");
                     bandera_intermitentes_izq = true;
                 }

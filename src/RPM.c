@@ -5,18 +5,18 @@ uint16_t CalcVel(uint16_t pulses)
     uint32_t velocidad;
     velocidad = (uint32_t)pulses
               * DIAM_RUEDA_MM
-              * 31416UL
-              * 36UL
+              * 31416U
+              * 36U
               * NUM_SECONDS;
 
-    velocidad /= ((uint32_t)NUM_PULSES * 1000000UL);
+    velocidad /= ((uint32_t)NUM_PULSES * 1000000U);
 
     return (uint16_t)velocidad;
 }
 
 bool RPM_ShowMenu(uint16_t counter)
 {
-    char velLine[] = "   00.00 km/h";
+    char velLine[] = "00.00 km/h";
 
     uint16_t velocidad;
     uint8_t entero;
@@ -27,16 +27,16 @@ bool RPM_ShowMenu(uint16_t counter)
     entero = velocidad / 100;
     decimal = velocidad % 100;
 
-    velLine[3] = '0' + (entero / 10);
-    velLine[4] = '0' + (entero % 10);
+    velLine[0] = '0' + (entero / 10);
+    velLine[1] = '0' + (entero % 10);
 
-    velLine[6] = '0' + (decimal / 10);
-    velLine[7] = '0' + (decimal % 10);
+    velLine[3] = '0' + (decimal / 10);
+    velLine[4] = '0' + (decimal % 10);
 
     if (!PCF_Start())
         return false;
 
-    if (!LCD_SendByte_Bus(0x80, false))
+    if (!LCD_SendByte_Bus(0x83, false))
     {
         PCF_Stop();
         return false;

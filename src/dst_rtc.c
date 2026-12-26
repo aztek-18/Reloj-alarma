@@ -160,16 +160,16 @@ static void RTC_TwoDigits(char *dest, uint8_t value)
 
 bool LCD_ShowDateTime(const RTC_DateTime *rtc)
 {
-    static char dateLine[] = "    00/00/00";
-    static char timeLine[] = "    00:00:00";
+    static char dateLine[] = "00/00/00";
+    static char timeLine[] = "00:00:00";
 
-    RTC_TwoDigits(&dateLine[4], rtc->day);
-    RTC_TwoDigits(&dateLine[7], rtc->month);
-    RTC_TwoDigits(&dateLine[10], rtc->year);
+    RTC_TwoDigits(&dateLine[0], rtc->day);
+    RTC_TwoDigits(&dateLine[3], rtc->month);
+    RTC_TwoDigits(&dateLine[6], rtc->year);
 
-    RTC_TwoDigits(&timeLine[4], rtc->hour);
-    RTC_TwoDigits(&timeLine[7], rtc->minute);
-    RTC_TwoDigits(&timeLine[10], rtc->second);
+    RTC_TwoDigits(&timeLine[0], rtc->hour);
+    RTC_TwoDigits(&timeLine[3], rtc->minute);
+    RTC_TwoDigits(&timeLine[6], rtc->second);
 
     /*
      * Primera línea
@@ -177,7 +177,7 @@ bool LCD_ShowDateTime(const RTC_DateTime *rtc)
     if (!PCF_Start())
         return false;
 
-    if (!LCD_SendByte_Bus(0x80, false))
+    if (!LCD_SendByte_Bus(0x84, false))
     {
         (void)PCF_Stop();
         return false;
@@ -198,7 +198,7 @@ bool LCD_ShowDateTime(const RTC_DateTime *rtc)
     if (!PCF_Start())
         return false;
 
-    if (!LCD_SendByte_Bus(0xC0, false))
+    if (!LCD_SendByte_Bus(0xC4, false))
     {
         (void)PCF_Stop();
         return false;
